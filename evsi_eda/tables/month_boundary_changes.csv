@@ -1,0 +1,3 @@
+new_month,transitions,median_abs_change,mean_abs_change,max_abs_change
+False,476,10.0,30.65546218487395,725.0
+True,23,179.0,359.4347826086956,1402.0

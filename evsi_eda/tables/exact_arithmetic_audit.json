@@ -1,0 +1,25 @@
+{
+  "exact_integer_full_grid_settings": 11664,
+  "exact_case_setting_pairs": 52488000,
+  "purchase_action_margin_tie_histogram_mismatches": 0,
+  "max_difference_total_dollars": 5.960464477539063e-08,
+  "verification_margin_100": {
+    "full grid": {
+      "share": 0.28815853147386067,
+      "zero_benefit_share_among_within100": 0.982625431698068
+    },
+    "baseline slice": {
+      "share": 0.27639506172839506,
+      "zero_benefit_share_among_within100": 0.9560813828836877
+    }
+  },
+  "timing_invariance": {
+    "maximum_replacement_arrival_after_report": 19,
+    "baseline_buffer": 25,
+    "focused_min_buffer": 22,
+    "baseline_settings": 1296,
+    "baseline_settings_after_removing_t_e_and_tau": 144,
+    "focused_settings": 7776,
+    "focused_settings_after_removing_t_e_and_tau": 864
+  }
+}

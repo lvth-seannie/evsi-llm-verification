@@ -1,0 +1,4 @@
+file,rows,columns,missing_cells,duplicate_full_rows
+baseline,4500,23,0,0
+feasibility grid,11664,16,0,0
+parameter metadata,23,6,1,0
