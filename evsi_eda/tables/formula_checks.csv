@@ -1,9 +1,0 @@
-formula,max_abs_error,tolerance,pass
-total_transit_baseline = lt_m,0.0,1e-09,True
-decision_moment = baseline × dec_frac,0.0,1e-09,True
-remaining = baseline − decision_moment,0.0,1e-09,True
-short_state_dely = remaining + late_extra (rounded),0.004621849060061578,0.005000001,True
-long_state_dely = remaining + long_extra,0.0,1e-09,True
-std_sea_frt_cost = sea_fr,0.0,1e-09,True
-exped_replc_cost = freight × exped_mult,0.0,1e-09,True
-p_late = 1 − rel (rounded),0.00047242418868587155,0.000500001,True
