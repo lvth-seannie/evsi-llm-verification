@@ -1,0 +1,8 @@
+setting,Wait is best [%],Expedite is best [%],Verification worth its fee [%],meets 10% criterion
+central setting,70,30,11,True
+"c = 4,000",75,25,9,False
+"c = 8,000",65,35,20,True
+"f = 2,000",70,30,5,False
+r = 0.70,70,30,4,False
+r = 0.95,70,30,17,True
+p = 0.45,66,34,14,True

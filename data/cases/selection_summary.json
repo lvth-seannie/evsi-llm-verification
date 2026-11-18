@@ -1,0 +1,32 @@
+{
+  "seed": 2026,
+  "setting": {
+    "buf": 25,
+    "long_extra": 10,
+    "p": 0.3,
+    "c": 6000,
+    "t_e": 7,
+    "tau": 1,
+    "f": 500,
+    "r": 0.85
+  },
+  "dev_blocks": [
+    "2023-04",
+    "2023-10",
+    "2024-04",
+    "2024-09"
+  ],
+  "n_candidates": 4500,
+  "n_dev": 24,
+  "n_heldout": 240,
+  "natural_group_shares_heldout_pool": {
+    "obvious": 0.773,
+    "state_matters": 0.1215,
+    "verify_pays": 0.1055
+  },
+  "natural_group_shares_all": {
+    "obvious": 0.7658,
+    "state_matters": 0.1222,
+    "verify_pays": 0.112
+  }
+}
