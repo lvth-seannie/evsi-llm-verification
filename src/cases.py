@@ -7,8 +7,8 @@ Steps
   1. Candidates. Every row of the baseline table becomes one candidate case with clean facts:
      the announced delay, the replacement quote and its lead time (as they will be stated in the messages).
   2. Groups. Using the clean facts and the central setting, each candidate gets one decision group:
-       verify_pays    EVSI > fee: buying the report is WORTH it
-       state_matters  the best action depends on short and long delay state, but the report is NOT worth its fee
+       verify_pays    EVSI > fee: buying the report is worth it
+       state_matters  the best action differs between short and long delay, but the report is not worth its fee
        obvious        the same action is best in both delay states
   3. Split by Date Block. Development cases come from a few months (date blocks), held-out cases from
      all other months, so no month is shared between the two sets.
@@ -35,8 +35,9 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import config as cfg
-from feasibility_check import best_cost
+import controller
 from templates import VESSEL_NAMES, quote_message, status_message
+
 
 # ---------------------------------------------------------------------------
 # 1. Candidates with Clean Facts
@@ -65,80 +66,40 @@ def build_candidates(baseline, setting):
 # ---------------------------------------------------------------------------
 # 2. Decision Groups
 # ---------------------------------------------------------------------------
-def decision_quantities(scheduled_days, delay_days, quote_usd, lead_days, setting):
-    """Compute EVSI and the best action in each delay state, for many cases at once (numpy arrays).
-
-    Same cost model as feasibility_check.py. Day 0 is the decision moment, and ties go to Wait.
-    """
-    b = setting['buf']     # days of stock
-    c = setting['c']       # downtime cost per day
-    p = setting['p']       # prior probability of the long delay
-    r = setting['r']       # report reliability
-    tau = setting['tau']   # days until the report arrives
-
-    # arrival day of the original shipment in each delay state
-    arrival_short = scheduled_days + delay_days
-    arrival_long = scheduled_days + setting['long_extra']
-
-    # cost of waiting: downtime from the day the stock runs out until the shipment arrives
-    wait_short = c * np.maximum(0, arrival_short - b)
-    wait_long = c * np.maximum(0, arrival_long - b)
-
-    # cost of expediting now: the quote plus downtime until the first goods arrive
-    exp_short = quote_usd + c * np.maximum(0, np.minimum(arrival_short, lead_days) - b)
-    exp_long = quote_usd + c * np.maximum(0, np.minimum(arrival_long, lead_days) - b)
-
-    # cost of expediting after the report arrives (the order is placed tau days later)
-    exp_short_late = quote_usd + c * np.maximum(0, np.minimum(arrival_short, tau + lead_days) - b)
-    exp_long_late = quote_usd + c * np.maximum(0, np.minimum(arrival_long, tau + lead_days) - b)
-
-    # best expected cost without the report
-    cost_now, _ = best_cost(p, wait_short, wait_long, exp_short, exp_long)
-
-    # probability that the report says "long", and what we believe after each answer (Bayes' rule)
-    p_says_long = r * p + (1 - r) * (1 - p)
-    belief_long_if_says_long = r * p / p_says_long
-    belief_long_if_says_short = (1 - r) * p / (1 - p_says_long)
-
-    # best expected cost after each possible report
-    cost_if_says_long, _ = best_cost(belief_long_if_says_long,
-                                     wait_short, wait_long, exp_short_late, exp_long_late)
-    cost_if_says_short, _ = best_cost(belief_long_if_says_short,
-                                      wait_short, wait_long, exp_short_late, exp_long_late)
-
-    # EVSI = cost without the report minus expected cost with the report (never below 0)
-    expected_cost_with_report = p_says_long * cost_if_says_long + (1 - p_says_long) * cost_if_says_short
-    evsi = np.maximum(cost_now - expected_cost_with_report, 0.0)
-
-    # best action if we knew the delay state for sure
-    best_if_short = np.where(exp_short < wait_short, 'expedite', 'wait')
-    best_if_long = np.where(exp_long < wait_long, 'expedite', 'wait')
-    return evsi, best_if_short, best_if_long
-
-
 def assign_groups(cand, setting):
-    """Add EVSI, the best actions and the decision group to every candidate."""
-    evsi, best_short, best_long = decision_quantities(
-        cand['scheduled_days_to_arrival'].to_numpy(),
-        cand['delay_days'].to_numpy(),
-        cand['quote_usd'].to_numpy(dtype=float),
-        cand['lead_days'].to_numpy(),
-        setting)
+    """Add EVSI, the best action in each delay state and the decision group to every candidate.
+
+    Uses the same cost model as the controller (controller.py), on the clean facts.
+    """
+    evsi_values, best_short, best_long, groups = [], [], [], []
+    for _, row in cand.iterrows():
+        facts = {'delay_days': row['delay_days'], 'quote_usd': row['quote_usd'], 'lead_days': row['lead_days']}
+        scheduled = row['scheduled_days_to_arrival']
+
+        value = controller.evsi(facts, scheduled, setting)
+
+        # best action if the delay state were known for sure (belief 0 = short, 1 = long)
+        table_now = controller.cost_table(facts, scheduled, setting, order_day=0)
+        action_if_short, _ = controller.best_action(0.0, table_now)
+        action_if_long, _ = controller.best_action(1.0, table_now)
+
+        # the first rule that applies decides the group
+        if value > setting['f']:
+            group = 'verify_pays'
+        elif action_if_short != action_if_long:
+            group = 'state_matters'
+        else:
+            group = 'obvious'
+
+        evsi_values.append(round(value, 2))
+        best_short.append(action_if_short)
+        best_long.append(action_if_long)
+        groups.append(group)
 
     cand = cand.copy()
-    cand['evsi_usd'] = evsi.round(2)
+    cand['evsi_usd'] = evsi_values
     cand['best_if_short'] = best_short
     cand['best_if_long'] = best_long
-
-    # the first rule that applies decides the group
-    groups = []
-    for value, short, long in zip(evsi, best_short, best_long):
-        if value > setting['f']:
-            groups.append('verify_pays')
-        elif short != long:
-            groups.append('state_matters')
-        else:
-            groups.append('obvious')
     cand['group'] = groups
     return cand
 
@@ -254,14 +215,12 @@ def make_case(row, split, family, setting):
     case['decision_date'] = case['decision_date'].isoformat()   # date -> text, so it can be saved as JSON
     return case
 
-
 def assign_families(n, families):
     """Hand out families in turn, e.g. n=8 over [a, b, c] -> a b c a b c a b."""
     result = []
     for i in range(n):
         result.append(families[i % len(families)])
     return result
-
 
 def shuffle_and_number(cases, prefix, digits, rng):
     """Put the cases in random order and number them, e.g. prefix 'H', digits 3 -> H-001, H-002, ..."""
@@ -293,7 +252,6 @@ def generate(setting=cfg.CENTRAL_SETTING):
     # steps 4 and 5, one group at a time
     dev_cases = []
     heldout_cases = []
-    
     for group in cfg.GROUPS:
         # development cases: seen families only
         dev_pool = cand[(cand['split_pool'] == 'dev') & (cand['group'] == group)]
@@ -310,7 +268,6 @@ def generate(setting=cfg.CENTRAL_SETTING):
         half = cfg.N_HELDOUT_PER_GROUP // 2
         held_families = (assign_families(half, cfg.SEEN_FAMILIES)
                          + assign_families(cfg.N_HELDOUT_PER_GROUP - half, cfg.UNSEEN_FAMILIES))
-        
         for i in range(len(held_pick)):
             row = held_pick.iloc[i]
             heldout_cases.append(make_case(row, 'heldout', held_families[i], setting))
@@ -328,13 +285,11 @@ def generate(setting=cfg.CENTRAL_SETTING):
 
     return dev_cases, heldout_cases, cand, dev_blocks
 
-
 def write_jsonl(cases, path):
     """Save the cases as JSON Lines: one case per line."""
     with open(path, 'w', encoding='utf-8') as fh:
         for case in cases:
             fh.write(json.dumps(case, ensure_ascii=False) + '\n')
-
 
 def main():
     cfg.DATA_CASES.mkdir(parents=True, exist_ok=True)

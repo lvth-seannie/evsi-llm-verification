@@ -8,7 +8,7 @@ the controller and the tests all use the same values.
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
-# Paths (config.py sits in src/, so the project root is one level up)
+# Paths (config.py sits in src/)
 # ---------------------------------------------------------------------------
 
 # project folders
@@ -16,6 +16,7 @@ PROJECT_ROOT   = Path(__file__).resolve().parent.parent
 DATA_RAW       = PROJECT_ROOT / 'data' / 'raw'
 DATA_PROCESSED = PROJECT_ROOT / 'data' / 'processed'
 DATA_CASES     = PROJECT_ROOT / 'data' / 'cases'
+PROMPTS        = PROJECT_ROOT / 'prompts'
 RESULTS        = PROJECT_ROOT / 'results'
 
 # files
@@ -24,6 +25,10 @@ DEV_CASES_PATH         = DATA_CASES / 'dev_cases.jsonl'
 HELDOUT_CASES_PATH     = DATA_CASES / 'heldout_cases.jsonl'
 SELECTION_LOG_PATH     = DATA_CASES / 'selection_log.csv'
 SELECTION_SUMMARY_PATH = DATA_CASES / 'selection_summary.json'
+
+# LLM cache and call log
+LLM_CACHE    = RESULTS / 'cache' / 'llm'                # one file per LLM call (input, settings, answer)
+LLM_CALL_LOG = RESULTS / 'cache' / 'llm_calls.jsonl'    # one line per call that reached the model
 
 # ---------------------------------------------------------------------------
 # Central Parameter Setting (justified in notebooks/02_feasibility.ipynb)
@@ -84,8 +89,17 @@ FALLBACK_QUOTE_USD  = {2023: 11_100, 2024: 36_800}  # median replacement cost of
 FALLBACK_LEAD_DAYS  = 7                             # standard replacement lead time
 
 # ---------------------------------------------------------------------------
+# Rule-Based Parser
+# ---------------------------------------------------------------------------
+PARSER_VERSION = 'rules_v1'     # built on the 24 development cases only, then frozen
+
+# ---------------------------------------------------------------------------
 # LLM Extractor
 # ---------------------------------------------------------------------------
 LLM_MODEL_TAG = 'qwen3.5:4b'   # check the exact tag on ollama.com and write it down before the freeze
 LLM_THINKING  = False
 LLM_OPTIONS   = {'temperature': 0, 'seed': RANDOM_SEED, 'num_ctx': 4096}
+
+# prompt files in prompts/ (frozen after tuning on the development cases; never edit, make v2 instead)
+PROMPT_STATUS = 'extract_status_v1.txt'     # status message -> delay_days
+PROMPT_QUOTE  = 'extract_quote_v1.txt'      # quote message  -> quote_usd, lead_days
