@@ -127,7 +127,8 @@ A real bug fix gets its own commit with the reason, and the tests are rerun.
 | Downtime Cost | 6,000 USD/day | Scenario setting (checks: 4,000 and 8,000) |
 | Verification Fee | 500 USD | Assumption (check: 2,000) |
 | Report Reliability | 0.85 | Assumption (checks: 0.70 and 0.95) |
-| Replacement Lead Time, Report Delay | 7 days, 1 day | No effect on decisions in our setting |
+| Replacement Lead Time | 7 days | No effect on decisions in our setting |
+| Report Delay | 1 day | No effect on decisions in our setting |
 
 ## Data Sources
 
