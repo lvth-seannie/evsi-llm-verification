@@ -1,0 +1,5 @@
+field,accuracy llm,accuracy rules,fallback llm,fallback rules
+delay_days,0.992,0.571,0.0,0.338
+quote_usd,1.0,0.754,0.0,0.162
+lead_days,1.0,0.662,0.0,0.338
+all three,0.992,0.538,0.0,0.338

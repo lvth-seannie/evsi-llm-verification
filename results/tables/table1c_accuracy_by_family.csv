@@ -1,0 +1,7 @@
+family,llm,rules
+plain,1.0,1.0
+negation,1.0,1.0
+superseded,1.0,1.0
+relative_words,1.0,0.0
+dates_and_units,0.949,0.0
+distractor,1.0,0.231

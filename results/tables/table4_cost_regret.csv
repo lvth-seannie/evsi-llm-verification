@@ -1,0 +1,4 @@
+condition,mean total cost,mean regret,verify share
+clean,12952.9,1083.3,0.3
+llm,12950.8,1081.2,0.3
+rules,13460.8,1591.2,0.3

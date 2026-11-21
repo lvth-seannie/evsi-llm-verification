@@ -1,0 +1,10 @@
+,condition,mean total cost,mean regret,verify share
+evsi,clean,12952.9,1083.3,0.3
+evsi,llm,12950.8,1081.2,0.3
+evsi,rules,13460.8,1591.2,0.3
+never,clean,13316.2,1446.7,0.0
+never,llm,13316.2,1446.7,0.0
+never,rules,13925.8,2056.2,0.0
+always,clean,13192.5,1322.9,1.0
+always,llm,13192.5,1322.9,1.0
+always,rules,13786.7,1917.1,1.0

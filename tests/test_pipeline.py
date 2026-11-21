@@ -6,6 +6,7 @@ Smoke Test: 5 development cases go through all three input conditions
   
 The LLM condition runs only with RUN_LLM_TESTS=1 and Ollama running.
 """
+
 import json
 import pytest
 import cases
@@ -42,6 +43,7 @@ def test_smoke_with_llm(dev_cases, setting):
     for case in dev_cases[:5]:
         result = run_condition(case, 'llm', setting)
         assert set(result) == RESULT_KEYS
+
 
 # ---------------------------------------------------------------------------
 # Validation and Fallback
@@ -91,3 +93,19 @@ def test_llm_is_stable_over_repeats(dev_cases):
         if not (runs[0] == runs[1] == runs[2]):
             unstable.append((case['case_id'], runs))
     assert unstable == [], json.dumps(unstable, indent=1)
+
+
+# ---------------------------------------------------------------------------
+# Error Types Used in the Analysis
+# ---------------------------------------------------------------------------
+from metrics import classify_error
+
+def test_error_types():
+    traps = {'superseded': 3, 'in_hours': 168}
+    assert classify_error(5, 5, traps) == 'correct'
+    assert classify_error(5.0, 5, traps) == 'correct'
+    assert classify_error(None, 5, traps) == 'missing'
+    assert classify_error(float('nan'), 5, traps) == 'missing'
+    assert classify_error(3, 5, traps) == 'superseded'
+    assert classify_error(168, 7, traps) == 'in_hours'
+    assert classify_error(9, 5, traps) == 'wrong_number'

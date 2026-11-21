@@ -1,0 +1,4 @@
+comparison,mean difference,ci low,ci high
+llm - clean,-0.7,-2.0,0.0
+rules - clean,184.5,21.6,368.9
+llm - rules,-185.2,-369.6,-22.2

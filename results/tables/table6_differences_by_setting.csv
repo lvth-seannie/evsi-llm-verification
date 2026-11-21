@@ -1,0 +1,22 @@
+setting,comparison,mean difference,ci low,ci high
+central,llm - clean,-2.1,-6.2,0.0
+central,rules - clean,507.9,43.8,1024.7
+central,llm - rules,-510.0,-1026.8,-47.9
+c=4000,llm - clean,0.0,0.0,0.0
+c=4000,rules - clean,422.1,104.2,833.4
+c=4000,llm - rules,-422.1,-833.4,-104.2
+c=8000,llm - clean,0.0,0.0,0.0
+c=8000,rules - clean,393.8,-29.2,828.8
+c=8000,llm - rules,-393.8,-828.8,29.2
+f=2000,llm - clean,0.0,0.0,0.0
+f=2000,rules - clean,598.3,102.0,1164.2
+f=2000,llm - rules,-598.3,-1164.2,-102.0
+r=0.7,llm - clean,0.0,0.0,0.0
+r=0.7,rules - clean,585.8,75.3,1148.8
+r=0.7,llm - rules,-585.8,-1148.8,-75.3
+r=0.95,llm - clean,0.0,0.0,0.0
+r=0.95,rules - clean,634.6,254.6,1102.2
+r=0.95,llm - rules,-634.6,-1102.2,-254.6
+p=0.45,llm - clean,0.0,0.0,0.0
+p=0.45,rules - clean,621.7,187.1,1125.4
+p=0.45,llm - rules,-621.7,-1125.4,-187.1
