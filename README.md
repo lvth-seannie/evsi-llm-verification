@@ -2,7 +2,9 @@
 
 **How LLM extraction errors affect verification decisions in maritime shipment delays**
 
-***Knowledge Processing Seminar (KPIS) -- M.Sc. Intelligent Adaptive System, University of Hamburg, Winter 2026/27***
+*M.Sc. Intelligent Adaptive System, University of Hamburg, Winter 2026/27*
+
+***Knowledge Processing Seminar (KPIS)***
 
 - Code and Data for KPIS Seminar Paper.
 - Authors: Vo Thien Hai Le, Sia Lee.
