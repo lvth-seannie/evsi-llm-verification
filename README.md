@@ -1,72 +1,149 @@
+# When Is Checking Worth It?
+
+**How LLM extraction errors affect verification decisions in maritime shipment delays**
+
+***Knowledge Processing Seminar (KPIS) -- M.Sc. Intelligent Adaptive System, University of Hamburg, Winter 2026/27***
+
+- Code and Data for KPIS Seminar Paper.
+- Authors: Vo Thien Hai Le, Sia Lee.
+
+## What This Project Does
+
+A factory waits for a delayed shipment. It reads two short messages (a delay notice and a quote for an
+expedited replacement), then decides whether to pay for a verification report and whether to wait or expedite.
+The decision is made by a fixed EVSI controller: it buys the report only when the expected saving is larger than the fee.
+
+We feed the same controller the facts in three ways and compare the decisions and costs:
+
+| Condition | Where the facts come from |
+|---|---|
+| Clean | The true facts (reference) |
+| LLM | `qwen3.5:4b` reads the messages |
+| Rules | A regex parser reads the messages |
+
+**Research Question:** How do extraction errors change the verification decision of an EVSI-based controller,
+and does an LLM extractor lead to better decisions and lower cost than a simple rule-based parser?
+
+## Quick Start
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+ollama pull qwen3.5:4b        # only once; afterwards check the ID (see Frozen Setup)
+python3 -m pytest             # fast tests (add RUN_LLM_TESTS=1 to also test the LLM)
+```
+
+## Run Order
+
+Run everything from the project root. Steps 1 to 3 are already done and frozen; rerun them only if an input changes.
+
+| Step | Command | Output |
+|---|---|---|
+| 1. Clean the Data | `notebooks/01_data_cleaning.ipynb` | `data/processed/` |
+| 2. Check Feasibility | `notebooks/02_feasibility.ipynb` | `results/feasibility/` |
+| 3. Generate Cases | `python3 src/cases.py` | `data/cases/` |
+| 4. Run the Experiment | `python3 src/run_experiment.py` | `results/runs/<date>_<time>_heldout/` |
+| 5. Analyse | `notebooks/03_results_analysis.ipynb` | `results/tables/`, `results/figures/` |
+
+Useful options for step 4: `--split dev` (development cases), `--no-llm` (clean and rules only), `--repeats 3` (LLM runs per case).
+LLM answers are cached, so a rerun takes seconds.
+
+## Project Structure
+
+```
+evsi-llm-verification/
+├── README.md
+├── requirements.txt           exact package versions
+├── .gitignore                 keeps .venv/, data/raw/ and results/cache/ out of git
+│
+├── data/
+│   ├── raw/                   original downloads, never edited, not shared
+│   ├── processed/             cleaned tables (evsi_baseline_dt.csv, parameter_table.csv, ...)
+│   └── cases/                 24 development + 240 held-out cases, selection log and summary
+│
+├── notebooks/
+│   ├── 01_data_cleaning.ipynb
+│   ├── 02_feasibility.ipynb
+│   └── 03_results_analysis.ipynb
+│
+├── src/
+│   ├── config.py              all paths and assumed numbers in one place
+│   ├── feasibility_check.py   parameter grid for the feasibility check
+│   ├── controller.py          EVSI rule, reference policies, report, cost and regret
+│   ├── cases.py               case generation and selection
+│   ├── templates.py           message templates and wording families
+│   ├── extract_llm.py         LLM extractor (Ollama, JSON schema, cache, log)
+│   ├── extract_rules.py       rule-based parser
+│   ├── validates.py           shared validation and fallback
+│   ├── metrics.py             accuracy, decision changes, error types, bootstrap
+│   └── run_experiment.py      runs all conditions, settings and policies
+│
+├── prompts/
+│   ├── extract_status_v1.txt  delay notice -> delay in days
+│   └── extract_quote_v1.txt   quote -> price and lead time
+│
+├── tests/                     run with: python3 -m pytest
+│
+└── results/
+    ├── cache/                 raw LLM answers and call log (not in git)
+    ├── feasibility/           feasibility tables
+    ├── runs/                  one folder per experiment run
+    ├── tables/                paper tables (CSV and LaTeX)
+    └── figures/               paper figures (PDF and PNG)
+```
 
 ## Frozen Setup (freeze-v1, 21.11.2026)
 
 | Item | Value |
 |---|---|
-| Ollama | 0.40.16 |
-| Python client `ollama` | 0.6.3 |
-| Python | 3.11.14 |
+| Ollama | `0.40.16` |
+| Python Client `ollama` | `0.6.3` |
+| Python | `3.11.14` |
 | Model | `qwen3.5:4b`, ID `7f3251fa6878`, 4.5B parameters, quantization nvfp4, Apache 2.0 |
-| Our settings (config.py) | thinking off, temperature 0, seed 2026 (+ repeat number), num_ctx 4096 |
-| Model defaults left unchanged | presence_penalty 1.5, top_k 20, top_p 0.95, min_p 0, repeat_penalty 1 |
+| Our Settings (`config.py`) | `thinking` off, `temperature` 0, `seed` 2026 (+ repeat number), `num_ctx` 4096 |
+| Model Defaults | `presence_penalty` 1.5, `top_k` 20, `top_p` 0.95, `min_p` 0, `repeat_penalty` 1 |
 | Prompts | `extract_status_v1.txt`, `extract_quote_v1.txt` (0 revision rounds; 72/72 on development cases) |
 | Parser | `rules_v1` (2 rounds of rules; 72/72 on development cases) |
-| Tests | 34/34 passed with `RUN_LLM_TESTS=1 python3 -m pytest`, incl. 3-seed stability on all development cases |
+| Tests | All passed with `RUN_LLM_TESTS=1 python3 -m pytest`, incl. 3-seed stability on all development cases |
 
 Before any held-out run, check that `ollama list` still shows ID `7f3251fa6878`.
-If the ID differs, the model was updated and results are no longer comparable.
+If the ID differs, the model was updated and results are no longer comparable. Do not run `ollama pull` again.
 
-```
-evsi-llm-verification/
-├── README.md                  start here
-├── requirements.txt           pandas, numpy, ollama, pytest ... with versions
-├── .gitignore                 .venv/, data/raw/, results/cache/
-│
-├── data/
-│   ├── raw/                   original downloads, never edited, not in a public repo
-│   │   ├── xeneta_shp_idx.csv
-│   │   ├── wb_lt_m.csv
-│   │   └── glp_issue162.xlsx
-│   ├── clean/                 output of 01_data_cleaning
-│   │   ├── evsi_baseline_dt.csv
-│   │   ├── parameter_table.csv
-│   │   └── ... (xeneta, wb, glp clean files)
-│   └── cases/                 output of the case generator (frozen)
-│       ├── dev_cases.jsonl          24 cases: message + clean facts + true state
-│       ├── heldout_cases.jsonl      240 cases
-│       └── selection_log.csv        which group each case came from
-│
-├── notebooks/                 exploration and figures, numbered in run order
-│   ├── 01_data_cleaning.ipynb
-│   ├── 02_feasibility.ipynb
-│   └── 03_results_analysis.ipynb    tables and figures for the paper
-│
-├── src/                       the real code, imported by notebooks and scripts
-│   ├── config.py              ALL assumed numbers in one place (c, f, r, p, buf, ...)
-│   ├── feasibility_check.py
-│   ├── controller.py          EVSI rule, Never and Always verify, final action, cost, regret
-│   ├── cases.py               case generator + selection rule
-│   ├── templates.py           message templates and wording families
-│   ├── extract_llm.py         Ollama call, JSON schema, cache
-│   ├── extract_rules.py       regex and date parser
-│   ├── validate.py            shared validation + fallback
-│   ├── metrics.py             flips, decision-critical errors, error types, bootstrap
-│   └── run_experiment.py      runs all three conditions on a case file
-│
-├── prompts/
-│   └── extract_v1.txt         the frozen prompt (never edit, make v2 instead)
-│
-├── tests/                     run with: pytest
-│   ├── test_evsi.py           hand-checked cases, useless report gives EVSI 0
-│   ├── test_policies.py       sanity checks for Never, Always, EVSI
-│   ├── test_parser.py
-│   └── test_pipeline.py       5 cases end to end
-│
-└── results/
-    ├── cache/                 raw LLM responses (so reruns cost nothing)
-    ├── runs/                  one folder per run: config, model tag, seed, outputs
-    ├── feasibility_grid.csv
-    ├── feasibility_central.csv
-    └── figures/
+After the freeze, these files stay unchanged: `config.py`, `cases.py`, `templates.py`, `controller.py`,
+`validates.py`, `extract_rules.py`, `extract_llm.py`, the prompts and `data/cases/`.
+A real bug fix gets its own commit with the reason, and the tests are rerun.
 
-```
+## Key Settings
+
+| Parameter | Value | Note |
+|---|---|---|
+| Stock Buffer | 25 days | Most decision-relevant value in the feasibility check |
+| Extra Delay in the Long State | 10 days | UNCTAD (2024): about 31 vs. 41 days via Suez vs. Cape of Good Hope |
+| Prior Probability of the Long State | 0.30 | Assumption (check: 0.45) |
+| Downtime Cost | 6,000 USD/day | scenario setting (checks: 4,000 and 8,000) |
+| Verification Fee | 500 USD | Assumption (check: 2,000) |
+| Report Reliability | 0.85 | Assumption (checks: 0.70 and 0.95) |
+| Replacement Lead Time, Report Delay | 7 days, 1 day | No effect on decisions in our setting |
+
+## Data Sources
+
+| Data | Source | Terms |
+|---|---|---|
+| Freight Price | [Xeneta Shipping Index by Compass, XSICFENE](https://www.compassft.com/indice/xsicfene/) | Reuse terms not verified |
+| Transit Time | [World Bank LPI 2.0, LT_M](https://data360.worldbank.org/en/indicator/LT_M) | CC BY 4.0 |
+| Delay and Reliability | [Sea-Intelligence, Global Liner Performance, issue 162](https://www.sea-intelligence.com/press-room/311-2024-global-schedule-reliability-trend-continuing-in-2025) | Reuse terms not verified |
+| Long-state Delay | [UNCTAD, Review of Maritime Transport 2024, ch. 2](https://unctad.org/system/files/official-document/rmt2024ch2_en.pdf) | Cited value only |
+
+Because the Xeneta and Sea-Intelligence terms are not verified, keep `data/` out of any public repository.
+
+## Limits
+
+- Messages are generated from templates, and costs are assumed scenario values. Results hold for this simulated setting only.
+- The parser was built on the development cases by an author who knew all templates.
+- One local LLM was tested; a weaker model is a planned extension.
+
+## License
+
+The code in this repository is released under the MIT License (see `LICENSE`). The data keeps the terms of its sources (see [Data Sources](#data-sources)), and the model qwen3.5:4b keeps its own Apache 2.0 license.
