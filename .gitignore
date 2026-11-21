@@ -27,3 +27,6 @@ data/processed/*
 # raw LLM responses and per-run outputs are large; can be rebuilt by the scripts
 results/cache/
 results/runs/
+
+# --- LaTeX ---
+*.tex
