@@ -18,7 +18,7 @@ The decision is made by a fixed EVSI controller: it buys the report only when th
 We feed the same controller the facts in three ways and compare the decisions and costs:
 
 | Condition | Where the facts come from |
-|---|---|
+|:---|:---|
 | Clean | The true facts (reference) |
 | LLM | `qwen3.5:4b` reads the messages |
 | Rules | A regex parser reads the messages |
@@ -120,11 +120,11 @@ A real bug fix gets its own commit with the reason, and the tests are rerun.
 ## Key Settings
 
 | Parameter | Value | Note |
-|---|---|---|
+|---|-----|---|
 | Stock Buffer | 25 days | Most decision-relevant value in the feasibility check |
 | Extra Delay in the Long State | 10 days | UNCTAD (2024): about 31 vs. 41 days via Suez vs. Cape of Good Hope |
 | Prior Probability of the Long State | 0.30 | Assumption (check: 0.45) |
-| Downtime Cost | 6,000 USD/day | scenario setting (checks: 4,000 and 8,000) |
+| Downtime Cost | 6,000 USD/day | Scenario setting (checks: 4,000 and 8,000) |
 | Verification Fee | 500 USD | Assumption (check: 2,000) |
 | Report Reliability | 0.85 | Assumption (checks: 0.70 and 0.95) |
 | Replacement Lead Time, Report Delay | 7 days, 1 day | No effect on decisions in our setting |
