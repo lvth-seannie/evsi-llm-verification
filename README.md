@@ -46,11 +46,11 @@ They need the data files that are not shared (see [Data](#data)). Steps 4 to 6 w
 
 | Step | Command | Output |
 |---|---|---|
-| 1. Clean the Data | `notebooks/01_data_cleaning.ipynb` | `data/processed/` |
-| 2. Check Feasibility | `notebooks/02_feasibility.ipynb` | `results/feasibility/` |
-| 3. Generate Cases | `python3 src/cases.py` | `data/cases/` |
-| 4. Run the Experiment | `python3 src/run_experiment.py` | `results/runs/<date>_<time>_heldout/` |
-| 5. Error-Injection Test | `python3 src/error_injection.py` | `results/tables/` (tables 9 and 10) |
+| 1. Clean the data | `notebooks/01_data_cleaning.ipynb` | `data/processed/` |
+| 2. Check feasibility | `notebooks/02_feasibility.ipynb` | `results/feasibility/` |
+| 3. Generate cases | `python3 src/cases.py` | `data/cases/` |
+| 4. Run the experiment | `python3 src/run_experiment.py` | `results/runs/<date>_<time>_heldout/` |
+| 5. Error-injection test | `python3 src/error_injection.py` | `results/tables/` (tables 9 and 10) |
 | 6. Analyse | `notebooks/03_results_analysis.ipynb` | `results/tables/`, `results/figures/` |
 
 Useful options for step 4: `--split dev` (development cases), `--no-llm` (clean and rules only), `--repeats 3` (LLM runs per case).
@@ -143,14 +143,14 @@ A real bug fix gets its own commit with the reason, and the tests are rerun.
 
 | Parameter | Value | Note |
 |---|-----|---|
-| Stock Buffer | 25 days | Most decision-relevant value in the feasibility check |
-| Extra Delay in the Long State | 10 days | UNCTAD (2024): about 31 vs. 41 days via Suez vs. Cape of Good Hope |
-| Prior Probability of the Long State | 0.30 | Assumption (check: 0.45) |
-| Downtime Cost | 6,000 USD/day | Scenario setting (checks: 4,000 and 8,000) |
-| Verification Fee | 500 USD | Assumption (check: 2,000) |
-| Report Reliability | 0.85 | Assumption (checks: 0.70 and 0.95) |
-| Replacement Lead Time | 7 days | No effect on decisions in our setting |
-| Report Delay | 1 day | No effect on decisions in our setting |
+| Stock buffer | 25 days | Most decision-relevant value in the feasibility check |
+| Extra delay (long state) | 10 days | UNCTAD (2024) - about 31 vs. 41 days via Suez vs. Cape of Good Hope |
+| Prior probability (long state) | 0.30 | Assumption (check: 0.45) |
+| Downtime cost | 6,000 USD/day | Scenario setting (checks: 4,000 and 8,000) |
+| Verification fee | 500 USD | Assumption (check: 2,000) |
+| Report reliability | 0.85 | Assumption (checks: 0.70 and 0.95) |
+| Replacement lead time | 7 days | No effect on decisions in our setting |
+| Report delay | 1 day | No effect on decisions in our setting |
 
 ## Data
 
@@ -171,8 +171,8 @@ Because the Xeneta and Sea-Intelligence terms are not verified, `data/raw/` and 
 - Held-out cases of the seen wording families use the same sentence templates as the development cases and differ only in their
   values. The parser's 100% accuracy on them is therefore expected; only the unseen families test new wording.
 - The error-injection test was added after the main run and is exploratory.
-- One local LLM was tested; weaker models that make more errors are future work.
+- One local LLM was tested, and it made only two errors. Harder, real messages are future work.
 
 ## License
 
-The code in this repository is released under the MIT License (see `LICENSE`). The data keeps the terms of its sources (see [Data](#data)), and the model qwen3.5:4b keeps its own Apache 2.0 license.
+The code in this repository is released under the MIT License (see `LICENSE`). The data keeps the terms of its sources (see [Data](#data)), and the model `qwen3.5:4b` keeps its own Apache 2.0 license.

@@ -1,0 +1,3 @@
+extractor,cases with errors,cases changed,report skipped,report bought,action changed,report and action changed,changed in verify_pays,changed in state_matters,changed in obvious
+LLM,2,1,1,0,0,0,1,0,0
+Rule-Based Parser,111,28,17,4,13,6,17,11,0
